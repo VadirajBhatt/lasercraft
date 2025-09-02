@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaserCraft ⚡ Image to G-Code Converter</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ LaserCraft</h1>
+            <p class="subtitle">Transform any image into precision laser G-code in seconds</p>
+        </div>
+
+        <div class="info-section" id="infoSection">
+            <div class="info-card">
+                <h3>🚀 Quick Start</h3>
+                <ol class="steps">
+                    <li><strong>Upload</strong> your image (JPG, PNG, etc.)</li>
+                    <li><strong>Adjust</strong> laser settings and size</li>
+                    <li><strong>Preview</strong> the engraving result</li>
+                    <li><strong>Generate</strong> and download G-code</li>
+                </ol>
+            </div>
+            
+            <div class="info-card">
+                <h3>✨ Features</h3>
+                <ul class="features">
+                    <li>Real-time preview</li>
+                    <li>Custom laser commands</li>
+                    <li>Precise sizing & cropping</li>
+                    <li>Mobile-friendly interface</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="upload-section">
+            <input type="file" id="imageInput" accept="image/*">
+            <label for="imageInput" class="upload-btn">
+                <span class="upload-icon">📁</span>
+                Choose Your Image
+            </label>
+            <p class="upload-hint">Supports JPG, PNG, GIF, and more</p>
+        </div>
+
+        <div class="controls-section" id="controlsSection" style="display: none;">
+            <div class="checkbox-group">
+                <input type="checkbox" id="engravingEnabled" checked>
+                <label for="engravingEnabled">Enable Engraving</label>
+            </div>
+            
+            <div class="control-group">
+                <label for="laserWidth">Laser Width (mm)</label>
+                <div class="range-container">
+                    <input type="range" id="laserWidth" min="0.1" max="2.0" step="0.1" value="0.3">
+                    <span class="range-value" id="laserWidthValue">0.3</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="intensity">Intensity (%)</label>
+                <div class="range-container">
+                    <input type="range" id="intensity" min="1" max="100" step="1" value="100">
+                    <span class="range-value" id="intensityValue">100</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="engravingSpeed">Engraving Speed (mm/min)</label>
+                <div class="range-container">
+                    <input type="range" id="engravingSpeed" min="100" max="3000" step="50" value="300">
+                    <span class="range-value" id="engravingSpeedValue">300</span>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label for="travelSpeed">Travel Speed (mm/min)</label>
+                <div class="range-container">
+                    <input type="range" id="travelSpeed" min="1000" max="8000" step="100" value="3000">
+                    <span class="range-value" id="travelSpeedValue">3000</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="laserCommandsSection" style="display: none;">
+            <h3>Laser Commands</h3>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="laserOnCommand">Laser On</label>
+                    <input type="text" id="laserOnCommand" value="M106">
+                </div>
+                <div class="input-group">
+                    <label for="laserOffCommand">Laser Off</label>
+                    <input type="text" id="laserOffCommand" value="M107">
+                </div>
+                <div class="input-group">
+                    <label for="powerCommand">Power</label>
+                    <input type="text" id="powerCommand" value="S">
+                </div>
+            </div>
+        </div>
+
+        <div class="image-section" id="imageSection" style="display: none;">
+            <div class="image-container">
+                <div>
+                    <canvas id="originalCanvas"></canvas>
+                    <div class="canvas-label">Original</div>
+                </div>
+                <div>
+                    <canvas id="previewCanvas"></canvas>
+                    <div class="canvas-label">Preview</div>
+                </div>
+            </div>
+        </div>
+            
+        <div class="section" id="resizeSection" style="display: none;">
+            <h3>Resize</h3>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="resizeWidth">Width (mm)</label>
+                    <input type="number" id="resizeWidth" value="100" min="1" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="resizeHeight">Height (mm)</label>
+                    <input type="number" id="resizeHeight" value="100" min="1" step="0.1">
+                </div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="aspectLock" checked>
+                <label for="aspectLock">Lock Aspect Ratio</label>
+            </div>
+            <button id="applyResize" class="btn-primary">Apply Resize</button>
+        </div>
+        
+        <div class="section" id="cropSection" style="display: none;">
+            <h3>Crop</h3>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="cropX">X</label>
+                    <input type="number" id="cropX" value="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="cropY">Y</label>
+                    <input type="number" id="cropY" value="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="cropWidth">Width</label>
+                    <input type="number" id="cropWidth" value="100">
+                </div>
+                <div class="input-group">
+                    <label for="cropHeight">Height</label>
+                    <input type="number" id="cropHeight" value="100">
+                </div>
+            </div>
+            <button id="applyCrop" class="btn-primary">Apply Crop</button>
+            <button id="resetCrop" class="btn-secondary">Reset Crop</button>
+        </div>
+
+        <div class="section" id="outputSection" style="display: none;">
+            <button id="generateGcode" class="generate-btn">Generate G-Code</button>
+            <div id="gcodeOutput"></div>
+            <button id="downloadGcode" class="btn-success" style="display: none;">Download G-Code</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-main">
+                <span class="footer-emoji">🚀</span>
+                <span class="footer-text">Crafted with passion by</span>
+                <span class="footer-name">Vadiraj Bhatt</span>
+                <span class="footer-emoji">⚡</span>
+            </div>
+            <div class="footer-tagline">
+                Turning pixels into precision, one G-code at a time
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
